@@ -1,0 +1,142 @@
+{
+  "name": "antigravity-workspace-launcher",
+  "displayName": "Antigravity Workspace Launcher",
+  "description": "Lanzador visual de espacios de trabajo con rutas reales persistentes y apertura directa en el Explorer de VS Code.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./src/extension.js",
+  "contributes": {
+    "themes": [
+      {
+        "label": "Google Antigravity Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/antigravity-dark-color-theme.json"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "antigravity-launcher",
+          "title": "Antigravity Launcher",
+          "icon": "media/activity-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "antigravity-launcher": [
+        {
+          "type": "webview",
+          "id": "antigravityLauncher.sidebarView",
+          "name": "Espacios de trabajo"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "antigravityLauncher.open",
+        "title": "Antigravity Launcher: Abrir Workspace Launcher",
+        "icon": "$(rocket)"
+      },
+      {
+        "command": "antigravityLauncher.addCurrentFolder",
+        "title": "Antigravity Launcher: Guardar carpeta actual en favoritos",
+        "icon": "$(folder-library)"
+      },
+      {
+        "command": "antigravityLauncher.openAllInExplorer",
+        "title": "Antigravity Launcher: Abrir todas las rutas en el Explorer",
+        "icon": "$(root-folder-opened)"
+      },
+      {
+        "command": "antigravityLauncher.removeFolderFromExplorer",
+        "title": "Antigravity: Quitar carpeta del Explorer",
+        "icon": "$(close)"
+      },
+      {
+        "command": "antigravityLauncher.addFolderToFavorites",
+        "title": "Antigravity: Guardar carpeta en Workspace Launcher",
+        "icon": "$(star-add)"
+      },
+      {
+        "command": "antigravityLauncher.applyTheme",
+        "title": "Antigravity Launcher: Aplicar tema visual (Google Antigravity Dark)",
+        "icon": "$(color-mode)"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "antigravityLauncher.removeFolderFromExplorer",
+          "when": "explorerResourceIsRoot",
+          "group": "2_workspace@2"
+        },
+        {
+          "command": "antigravityLauncher.addFolderToFavorites",
+          "when": "explorerResourceIsFolder",
+          "group": "2_workspace@1"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "antigravityLauncher.open",
+          "when": "view == workbench.explorer.fileView || view == workbench.explorer.emptyView",
+          "group": "navigation"
+        },
+        {
+          "command": "antigravityLauncher.open",
+          "when": "view == antigravityLauncher.sidebarView",
+          "group": "navigation"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "antigravityLauncher.open",
+          "group": "navigation"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "explorer",
+        "contents": "Abre una carpeta guardada o vuelve al lanzador visual.\n[Abrir Workspace Launcher](command:antigravityLauncher.open)"
+      }
+    ],
+    "configuration": {
+      "title": "Antigravity Workspace Launcher",
+      "properties": {
+        "antigravityLauncher.openOnStartup": {
+          "type": "string",
+          "enum": [
+            "always",
+            "empty",
+            "never"
+          ],
+          "enumDescriptions": [
+            "Abrir el lanzador automáticamente cada vez que se inicia VS Code (excepto justo tras abrir un proyecto desde el propio lanzador).",
+            "Abrir el lanzador automáticamente solo cuando VS Code se inicia sin ninguna carpeta abierta.",
+            "No abrir el lanzador automáticamente al iniciar; abrir solo mediante comando o barra de estado."
+          ],
+          "default": "always",
+          "description": "Controla cuándo se abre automáticamente el lanzador al iniciar VS Code."
+        },
+        "antigravityLauncher.openInNewWindowByDefault": {
+          "type": "boolean",
+          "default": false,
+          "description": "Si está activado, hacer clic en una ruta la abre en una nueva ventana de VS Code en lugar de la ventana actual."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

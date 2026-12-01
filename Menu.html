@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Antigravity — Workspace Launcher</title>
+  <style>
+    :root {
+      --bg-canvas: #0f1012;
+      --bg-surface: #1e1f20;
+      --bg-surface-hover: #282a2c;
+      --ink-primary: #e3e3e3;
+      --ink-secondary: #9aa0a6;
+      --border-fine: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --accent: #8ab4f8;
+      --pill-white: #f1f3f4;
+      --pill-white-ink: #131314;
+      --err-ink: #f28b82;
+      --font-sans: "Google Sans", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "Roboto Mono", "JetBrains Mono", Consolas, monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    #meshCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .topbar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--border-fine);
+      background: rgba(15, 16, 18, 0.72);
+      backdrop-filter: blur(10px);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+    }
+
+    .brand-logo-link {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .brand-logo-link:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .brand-logo-img {
+      height: 28px;
+      width: auto;
+      max-width: 175px;
+      object-fit: contain;
+      display: block;
+      filter: brightness(0) invert(1) opacity(0.95);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+    }
+
+    .kbd-hint {
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      font-size: 11px;
+    }
+
+    .stage {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 20px 48px;
+      max-width: 780px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .hero-emblem {
+      width: 52px;
+      height: 52px;
+      margin-bottom: 14px;
+      filter: invert(1) brightness(0.95) drop-shadow(0 0 18px rgba(138, 180, 248, 0.45));
+    }
+
+    .hero-title {
+      font-size: clamp(34px, 5vw, 48px);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      text-align: center;
+      line-height: 1.12;
+      margin-bottom: 10px;
+      text-shadow: 0 4px 28px rgba(0, 0, 0, 0.85);
+    }
+
+    .hero-subtitle {
+      font-size: 15px;
+      color: var(--ink-secondary);
+      text-align: center;
+      margin-bottom: 28px;
+      max-width: 54ch;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+    }
+
+    .search-pill {
+      width: 100%;
+      max-width: 580px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 8px 7px 18px;
+      background: rgba(24, 25, 28, 0.78);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      backdrop-filter: blur(14px);
+      transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+      margin-bottom: 22px;
+    }
+
+    .search-pill:hover {
+      border-color: rgba(255, 255, 255, 0.28);
+      background: rgba(28, 30, 34, 0.85);
+    }
+
+    .search-pill:focus-within {
+      border-color: var(--accent);
+      background: rgba(30, 32, 36, 0.92);
+      box-shadow: 0 0 0 3px rgba(138, 180, 248, 0.15);
+    }
+
+    .search-pill svg {
+      width: 17px;
+      height: 17px;
+      color: var(--ink-secondary);
+      flex-shrink: 0;
+    }
+
+    .search-pill input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      outline: none;
+      min-width: 0;
+    }
+
+    .search-pill input::placeholder {
+      color: var(--ink-secondary);
+    }
+
+    .pill-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface-hover);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.28s ease,
+        color 0.28s ease,
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.28s ease;
+    }
+
+    .pill-action:hover {
+      background: rgba(138, 180, 248, 0.18);
+      border-color: rgba(138, 180, 248, 0.5);
+      color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(138, 180, 248, 0.18);
+    }
+
+    .pill-action:active {
+      transform: translateY(0);
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .btn-pill-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: var(--pill-white);
+      color: var(--pill-white-ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.28s ease;
+    }
+
+    .btn-pill-primary:hover {
+      background: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 255, 255, 0.22), 0 0 0 3px rgba(138, 180, 248, 0.22);
+    }
+
+    .btn-pill-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-pill-dark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(24, 25, 28, 0.78);
+      backdrop-filter: blur(10px);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.28s ease,
+        color 0.28s ease,
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.28s ease;
+    }
+
+    .btn-pill-dark:hover {
+      background: rgba(45, 49, 56, 0.92);
+      border-color: rgba(138, 180, 248, 0.5);
+      color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), 0 0 16px rgba(138, 180, 248, 0.14);
+    }
+
+    .btn-pill-dark:active {
+      transform: translateY(0);
+    }
+
+    .add-drawer {
+      width: 100%;
+      max-width: 640px;
+      display: none;
+      grid-template-columns: 1fr 1.6fr auto;
+      gap: 8px;
+      padding: 12px;
+      margin-bottom: 20px;
+      background: rgba(24, 25, 28, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+    }
+
+    .add-drawer.open {
+      display: grid;
+    }
+
+    .drawer-input {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      min-width: 0;
+      transition: border-color 0.2s ease;
+    }
+
+    .drawer-input.mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .drawer-input:focus {
+      border-color: var(--accent);
+    }
+
+    .routes-panel {
+      width: 100%;
+      max-width: 640px;
+      background: rgba(24, 25, 28, 0.72);
+      border: 1px solid var(--border-fine);
+      border-radius: 16px;
+      backdrop-filter: blur(14px);
+      overflow: hidden;
+    }
+
+    .routes-header {
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border-fine);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .route-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 18px;
+      border-bottom: 1px solid var(--border-fine);
+      text-decoration: none;
+      color: inherit;
+      transition: background-color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        padding-left 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .route-item:last-child {
+      border-bottom: none;
+    }
+
+    .route-item:hover {
+      background: rgba(138, 180, 248, 0.11);
+      padding-left: 22px;
+    }
+
+    .route-item:hover .route-icon-box {
+      background: rgba(138, 180, 248, 0.22);
+      border-color: rgba(138, 180, 248, 0.45);
+      transform: scale(1.05);
+    }
+
+    .route-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .route-icon-box {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: rgba(138, 180, 248, 0.09);
+      border: 1px solid rgba(138, 180, 248, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      flex-shrink: 0;
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .route-meta {
+      min-width: 0;
+    }
+
+    .route-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .route-path {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .route-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.22s ease,
+        color 0.22s ease,
+        border-color 0.22s ease,
+        transform 0.22s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      transform: scale(1.08);
+    }
+
+    .icon-btn.danger:hover {
+      color: var(--err-ink);
+      border-color: rgba(242, 139, 130, 0.3);
+      background: rgba(242, 139, 130, 0.16);
+    }
+
+    .empty-state {
+      padding: 22px;
+      text-align: center;
+      color: var(--ink-secondary);
+      font-size: 13px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 10;
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: rgba(30, 32, 36, 0.94);
+      border: 1px solid rgba(138, 180, 248, 0.35);
+      color: var(--ink-primary);
+      font-size: 12.5px;
+      font-weight: 500;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 620px) {
+      .add-drawer.open {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="meshCanvas" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="brand-logo-link" href="#" aria-label="Inicio">
+        <img class="brand-logo-img"
+          src="https://image.contactad.airbus.com/lib/fe2d1171756404747c1678/m/1/b15e88ad-55ee-4742-82da-51e49d055c4b.png"
+          alt="Airbus" />
+      </a>
+    </div>
+    <div class="topbar-right tabular">
+      <span id="routeCounter">0 favoritos</span>
+      <span class="kbd-hint">Ctrl + K</span>
+    </div>
+  </header>
+
+  <main class="stage">
+    <img class="hero-emblem" src="https://antigravity.google/assets/image/brand/antigravity-icon__one-color.png"
+      alt="Logotipo Google Antigravity" />
+    <h1 class="hero-title">Google Antigravity</h1>
+    <p class="hero-subtitle">
+      Navegador local de espacios de trabajo y acceso directo al Explorer de tu equipo
+    </p>
+
+    <div class="search-pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m21 21-4.35-4.35" />
+      </svg>
+      <input id="searchInput" type="text"
+        placeholder="Buscar ruta favorita o escribir path directo (ej. C:/Proyectos/...) y pulsar Enter"
+        aria-label="Buscar o abrir ruta" />
+      <button id="btnOpenDirect" class="pill-action" type="button">
+        <span>Abrir</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 17 17 7M7 7h10v10" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="cta-row">
+      <button id="btnToggleAdd" class="btn-pill-primary" type="button">
+        <span>Nueva ruta favorita</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      </button>
+      <button id="btnFocusSearch" class="btn-pill-dark" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="3" />
+          <path d="m8 10 3 2-3 2M12 14h4" />
+        </svg>
+        <span>Explorar rutas</span>
+      </button>
+    </div>
+
+    <form id="addDrawer" class="add-drawer">
+      <input id="inputName" class="drawer-input" type="text" placeholder="Nombre del proyecto" required />
+      <input id="inputPath" class="drawer-input mono" type="text" placeholder="C:/Ruta/De/Tu/Carpeta" required />
+      <button class="btn-pill-primary" type="submit">Guardar</button>
+    </form>
+
+    <section class="routes-panel" aria-label="Rutas favoritas guardadas">
+      <div class="routes-header">
+        <span>ESPACIOS GUARDADOS</span>
+        <span>CLIC PARA ABRIR EN EXPLORER</span>
+      </div>
+      <div id="routesList"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById("meshCanvas");
+      const ctx = canvas.getContext("2d");
+
+      let width = 0;
+      let height = 0;
+      let centerX = 0;
+      let centerY = 0;
+      let pulseTime = 0;
+      let particles = [];
+      let ripples = [];
+
+      const mouse = {
+        x: -9999,
+        y: -9999,
+        targetX: -9999,
+        targetY: -9999,
+        vx: 0,
+        vy: 0,
+        speed: 0,
+        active: false,
+        strength: 0
+      };
+
+      function updatePointer(clientX, clientY) {
+        if (!mouse.active) {
+          mouse.x = clientX;
+          mouse.y = clientY;
+        }
+        mouse.targetX = clientX;
+        mouse.targetY = clientY;
+        mouse.active = true;
+      }
+
+      document.addEventListener("mousemove", (e) => updatePointer(e.clientX, e.clientY), { passive: true });
+      document.addEventListener("pointermove", (e) => updatePointer(e.clientX, e.clientY), { passive: true });
+      document.addEventListener("touchmove", (e) => {
+        if (e.touches && e.touches[0]) {
+          updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      document.addEventListener("mouseleave", () => {
+        mouse.active = false;
+      });
+
+      document.addEventListener("mousedown", (e) => {
+        ripples.push({
+          x: e.clientX,
+          y: e.clientY,
+          radius: 10,
+          alpha: 1
+        });
+      });
+
+      function distToSegment(px, py, ax, ay, bx, by) {
+        const vx = bx - ax;
+        const vy = by - ay;
+        const wx = px - ax;
+        const wy = py - ay;
+        const len2 = vx * vx + vy * vy;
+        let proj = len2 > 0 ? (wx * vx + wy * vy) / len2 : 0;
+        proj = Math.max(0, Math.min(1, proj));
+        return Math.hypot(px - (ax + proj * vx), py - (ay + proj * vy));
+      }
+
+      function computeAntigravityField(nx, ny) {
+        const apexY = -0.56;
+        const legSpread = 0.66;
+        const archY = apexY + Math.pow(Math.abs(nx) / legSpread, 1.65) * 1.16;
+        const inVerticalBounds = ny >= apexY - 0.08 && ny <= 0.60;
+        const distArch = inVerticalBounds
+          ? Math.abs(ny - archY)
+          : Math.hypot(Math.max(0, Math.abs(nx) - legSpread), ny - 0.60);
+
+        const maxBridgeX = 0.42;
+        const clampedX = Math.max(-maxBridgeX, Math.min(maxBridgeX, nx));
+        const bridgeY = 0.14 - Math.cos((clampedX / maxBridgeX) * Math.PI * 0.5) * 0.16;
+        const distBridge = Math.hypot(nx - clampedX, ny - bridgeY);
+
+        const radial = Math.hypot(nx, ny);
+        const outerRing = Math.abs(radial - 0.78);
+        const axisDist = Math.min(Math.abs(nx), Math.abs(ny));
+        const diag1 = distToSegment(nx, ny, -0.85, -0.85, 0.85, 0.85);
+        const diag2 = distToSegment(nx, ny, -0.85, 0.85, 0.85, -0.85);
+
+        const wArch = Math.exp(-Math.pow(distArch / 0.062, 2)) * 1.0;
+        const wBridge = Math.exp(-Math.pow(distBridge / 0.056, 2)) * 0.95;
+        const wOuterRing = Math.exp(-Math.pow(outerRing / 0.032, 2)) * 0.42;
+        const wAxes = Math.exp(-Math.pow(axisDist / 0.016, 2)) * 0.48;
+        const wDiags = Math.exp(-Math.pow(Math.min(diag1, diag2) / 0.018, 2)) * 0.22;
+
+        const isLowerHollow = ny > bridgeY + 0.09 && Math.abs(nx) < legSpread * Math.pow(Math.max(0, (ny - apexY) / 1.16), 1 / 1.65) - 0.09;
+        const hollowMask = isLowerHollow ? 0.12 : 1.0;
+
+        const vignette = Math.max(0, 1 - Math.pow(radial / 1.28, 2.2));
+        const structure = Math.min(1, Math.max(wArch, wBridge, wOuterRing, wAxes, wDiags)) * vignette * hollowMask;
+        const isCoreLogo = Math.max(wArch, wBridge) > 0.30;
+
+        return { structure, isCoreLogo };
+      }
+
+      function buildGrid() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        particles = [];
+        const spacing = width < 640 ? 17 : 19;
+        const cols = Math.ceil(width / spacing) + 2;
+        const rows = Math.ceil(height / spacing) + 2;
+
+        centerX = width * 0.5;
+        centerY = height * 0.45;
+        const scale = Math.min(width, height) * 0.55;
+        const repeatStep = scale * 2.15;
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const x = c * spacing;
+            const y = r * spacing;
+
+            const nxCenter = (x - centerX) / scale;
+            const ny = (y - centerY) / scale;
+            const distFromCenter = Math.hypot(x - centerX, y - centerY);
+
+            const centerField = computeAntigravityField(nxCenter, ny);
+
+            const nxLeft = (x - (centerX - repeatStep)) / scale;
+            const nxRight = (x - (centerX + repeatStep)) / scale;
+            const sideEnergy = Math.max(
+              computeAntigravityField(nxLeft, ny).structure,
+              computeAntigravityField(nxRight, ny).structure
+            ) * 0.42;
+
+            const baseEnergy = Math.max(centerField.structure, sideEnergy);
+
+            particles.push({
+              ox: x,
+              oy: y,
+              x: x,
+              y: y,
+              vx: 0,
+              vy: 0,
+              distFromCenter,
+              baseEnergy,
+              isCore: centerField.isCoreLogo
+            });
+          }
+        }
+      }
+
+      function renderMesh() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Pulso suave continuo desde el centro hacia fuera (como un latido tranquilo)
+        pulseTime += 0.022;
+        const maxRadius = Math.max(width, height) * 0.72;
+        const wavePos = ((pulseTime * 95) % (maxRadius + 240)) - 60;
+        const waveBand = 135;
+
+        if (mouse.active) {
+          mouse.strength += (1 - mouse.strength) * 0.14;
+          const prevX = mouse.x;
+          const prevY = mouse.y;
+          mouse.x += (mouse.targetX - mouse.x) * 0.24;
+          mouse.y += (mouse.targetY - mouse.y) * 0.24;
+          mouse.vx = mouse.x - prevX;
+          mouse.vy = mouse.y - prevY;
+          mouse.speed = Math.min(40, Math.hypot(mouse.vx, mouse.vy));
+        } else {
+          mouse.strength *= 0.92;
+          mouse.speed *= 0.88;
+        }
+
+        for (let r = ripples.length - 1; r >= 0; r--) {
+          ripples[r].radius += 14;
+          ripples[r].alpha *= 0.93;
+          if (ripples[r].alpha < 0.02) ripples.splice(r, 1);
+        }
+
+        if (mouse.strength > 0.01) {
+          const glowRadius = 230 + mouse.speed * 2.2;
+          const grad = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, glowRadius);
+          grad.addColorStop(0, `rgba(138, 180, 248, ${(0.2 * mouse.strength).toFixed(3)})`);
+          grad.addColorStop(0.5, `rgba(102, 157, 246, ${(0.07 * mouse.strength).toFixed(3)})`);
+          grad.addColorStop(1, "rgba(138, 180, 248, 0)");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, width, height);
+        }
+
+        const interactRadius = 200;
+        const interactRadiusSq = interactRadius * interactRadius;
+        const activeCursorNodes = [];
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+
+          // Ondulación radial suave desde el centro hacia fuera
+          const radialDelta = Math.abs(p.distFromCenter - wavePos);
+          const radialPulse = radialDelta < waveBand
+            ? Math.pow(Math.cos((radialDelta / waveBand) * Math.PI * 0.5), 2)
+            : 0;
+
+          const ux = p.distFromCenter > 1 ? (p.ox - centerX) / p.distFromCenter : 0;
+          const uy = p.distFromCenter > 1 ? (p.oy - centerY) / p.distFromCenter : 0;
+
+          let targetX = p.ox + ux * radialPulse * 3.2;
+          let targetY = p.oy + uy * radialPulse * 3.2;
+          let hoverEnergy = 0;
+
+          if (mouse.strength > 0.01) {
+            const dx = p.ox - mouse.x;
+            const dy = p.oy - mouse.y;
+            const distSq = dx * dx + dy * dy;
+
+            if (distSq < interactRadiusSq && distSq > 0.01) {
+              const dist = Math.sqrt(distSq);
+              const norm = 1 - dist / interactRadius;
+              const falloff = norm * norm * mouse.strength;
+
+              const pushForce = falloff * (26 + mouse.speed * 0.85);
+              targetX += (dx / dist) * pushForce + mouse.vx * falloff * 0.6;
+              targetY += (dy / dist) * pushForce + mouse.vy * falloff * 0.6 - falloff * 12;
+
+              hoverEnergy = falloff;
+            }
+          }
+
+          for (let r = 0; r < ripples.length; r++) {
+            const rip = ripples[r];
+            const rdx = p.ox - rip.x;
+            const rdy = p.oy - rip.y;
+            const rdist = Math.hypot(rdx, rdy);
+            const band = Math.abs(rdist - rip.radius);
+            if (band < 45 && rdist > 1) {
+              const wavePush = (1 - band / 45) * rip.alpha * 22;
+              targetX += (rdx / rdist) * wavePush;
+              targetY += (rdy / rdist) * wavePush;
+              hoverEnergy = Math.max(hoverEnergy, (1 - band / 45) * rip.alpha);
+            }
+          }
+
+          p.vx += (targetX - p.x) * 0.16;
+          p.vy += (targetY - p.y) * 0.16;
+          p.vx *= 0.76;
+          p.vy *= 0.76;
+          p.x += p.vx;
+          p.y += p.vy;
+
+          const pulseBoost = radialPulse * (p.isCore ? 0.34 : 0.22);
+          const baseVis = Math.max(0.05, p.baseEnergy + pulseBoost);
+          const totalEnergy = Math.min(1, baseVis + hoverEnergy * 0.95);
+
+          if (hoverEnergy > 0.22) {
+            activeCursorNodes.push({ x: p.x, y: p.y, energy: hoverEnergy });
+          }
+
+          const radius = 0.95 + totalEnergy * 2.05;
+          const alpha = 0.09 + totalEnergy * 0.78;
+
+          if (hoverEnergy > 0.25 || radialPulse > 0.55) {
+            ctx.fillStyle = `rgba(210, 230, 255, ${alpha.toFixed(3)})`;
+          } else {
+            ctx.fillStyle = `rgba(138, 180, 248, ${alpha.toFixed(3)})`;
+          }
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (activeCursorNodes.length > 1) {
+          ctx.lineWidth = 1;
+          for (let i = 0; i < activeCursorNodes.length; i++) {
+            const a = activeCursorNodes[i];
+            for (let j = i + 1; j < activeCursorNodes.length; j++) {
+              const b = activeCursorNodes[j];
+              const d = Math.hypot(a.x - b.x, a.y - b.y);
+              if (d < 45) {
+                const lineAlpha = (1 - d / 45) * Math.min(a.energy, b.energy) * 0.55;
+                ctx.strokeStyle = `rgba(174, 203, 250, ${lineAlpha.toFixed(3)})`;
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.stroke();
+              }
+            }
+          }
+        }
+
+        requestAnimationFrame(renderMesh);
+      }
+
+      window.addEventListener("resize", buildGrid);
+
+      buildGrid();
+      requestAnimationFrame(renderMesh);
+
+      // --- Lógica de favoritos y lanzador de rutas ---
+      const STORAGE_KEY = "antigravity_workspace_paths_v2";
+      const defaultPaths = [
+        { name: "Workbench Principal", path: "C:/Proyectos/Workbench" },
+        { name: "Servicios SAP / MQ", path: "C:/Proyectos/SAP-MQ" }
+      ];
+
+      let savedPaths = [];
+      try {
+        savedPaths = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultPaths;
+      } catch {
+        savedPaths = defaultPaths;
+      }
+
+      const routesList = document.getElementById("routesList");
+      const routeCounter = document.getElementById("routeCounter");
+      const searchInput = document.getElementById("searchInput");
+      const addDrawer = document.getElementById("addDrawer");
+      const inputName = document.getElementById("inputName");
+      const inputPath = document.getElementById("inputPath");
+      const toastEl = document.getElementById("toast");
+      let toastTimer = null;
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 2000);
+      }
+
+      function toVsCodeUri(folderPath) {
+        const clean = folderPath.trim().replace(/\\/g, "/").replace(/^\/+/, "");
+        return "vscode://file/" + encodeURI(clean);
+      }
+
+      function persist() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(savedPaths));
+      }
+
+      function render(filter = "") {
+        const q = filter.trim().toLowerCase();
+        const items = savedPaths
+          .map((item, idx) => ({ ...item, idx }))
+          .filter(
+            (item) =>
+              !q ||
+              item.name.toLowerCase().includes(q) ||
+              item.path.toLowerCase().includes(q)
+          );
+
+        routeCounter.textContent = `${savedPaths.length} ${savedPaths.length === 1 ? "favorito" : "favoritos"}`;
+        routesList.innerHTML = "";
+
+        if (items.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "No hay rutas que coincidan. Pulsa Enter para abrir la ruta escrita directamente.";
+          routesList.appendChild(empty);
+          return;
+        }
+
+        items.forEach((item) => {
+          const a = document.createElement("a");
+          a.className = "route-item";
+          a.href = toVsCodeUri(item.path);
+
+          a.innerHTML = `
+            <div class="route-left">
+              <div class="route-icon-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="16" rx="3" />
+                  <path d="m8.5 9.5 2.5 2.5-2.5 2.5M12.5 14.5h3.5" />
+                </svg>
+              </div>
+              <div class="route-meta">
+                <div class="route-title"></div>
+                <div class="route-path"></div>
+              </div>
+            </div>
+            <div class="route-right">
+              <button type="button" class="icon-btn" title="Copiar ruta" aria-label="Copiar ruta">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                </svg>
+              </button>
+              <button type="button" class="icon-btn danger" title="Eliminar favorito" aria-label="Eliminar favorito">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          `;
+
+          a.querySelector(".route-title").textContent = item.name;
+          a.querySelector(".route-path").textContent = item.path;
+
+          const [copyBtn, delBtn] = a.querySelectorAll(".icon-btn");
+
+          copyBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            navigator.clipboard?.writeText(item.path);
+            showToast("Ruta copiada al portapapeles");
+          });
+
+          delBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            savedPaths.splice(item.idx, 1);
+            persist();
+            render(searchInput.value);
+            showToast("Favorito eliminado");
+          });
+
+          routesList.appendChild(a);
+        });
+      }
+
+      searchInput.addEventListener("input", (e) => render(e.target.value));
+
+      searchInput.addEventListener("keydown", (e) => {
+        const val = e.target.value.trim();
+        if (e.key === "Enter" && (val.includes("/") || val.includes("\\"))) {
+          e.preventDefault();
+          window.location.href = toVsCodeUri(val);
+        }
+      });
+
+      document.getElementById("btnOpenDirect").addEventListener("click", () => {
+        const val = searchInput.value.trim();
+        if (val) window.location.href = toVsCodeUri(val);
+      });
+
+      document.getElementById("btnToggleAdd").addEventListener("click", () => {
+        addDrawer.classList.toggle("open");
+        if (addDrawer.classList.contains("open")) inputName.focus();
+      });
+
+      document.getElementById("btnFocusSearch").addEventListener("click", () => {
+        searchInput.focus();
+      });
+
+      addDrawer.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = inputName.value.trim();
+        const path = inputPath.value.trim();
+        if (!name || !path) return;
+        savedPaths.push({ name, path });
+        persist();
+        inputName.value = "";
+        inputPath.value = "";
+        addDrawer.classList.remove("open");
+        render(searchInput.value);
+        showToast("Espacio guardado");
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          searchInput.focus();
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+
+</html>
