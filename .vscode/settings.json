@@ -1,0 +1,31 @@
+{
+    "workbench.colorTheme": "Google Antigravity Dark",
+    "workbench.iconTheme": "material-icon-theme",
+    "editor.fontFamily": "'Roboto Mono', 'Consolas', 'Courier New', monospace",
+    "editor.fontSize": 14,
+    "editor.lineHeight": 22,
+    "editor.fontLigatures": true,
+    "editor.cursorBlinking": "expand",
+    "editor.cursorStyle": "line",
+    "workbench.activityBar.location": "top",
+    "editor.minimap.enabled": false,
+    "workbench.statusBar.visible": true,
+    "window.titleBarStyle": "custom",
+    "workbench.list.smoothScrolling": true,
+    "editor.scrollbar.vertical": "hidden",
+    "editor.bracketPairColorization.enabled": true,
+    "editor.guides.bracketPairs": "active",
+    "editor.formatOnSave": true,
+    "editor.wordWrap": "on",
+    "editor.renderWhitespace": "none",
+    "workbench.editor.enablePreview": false,
+    "editor.cursorSmoothCaretAnimation": "on",
+    "workbench.list.indent": 10,
+    "window.zoomLevel": 0,
+    "continue.modelRole": "Google Gemma 2 (Local Engine)",
+    "workbench.startupEditor": "none",
+    "chat.tools.terminal.autoApprove": {
+        "git add": true,
+        "git -c user.name='Copilot'": true
+    }
+}

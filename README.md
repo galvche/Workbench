@@ -107,6 +107,20 @@ Para probar la extension en un Extension Host de VS Code:
 2. Pulsa `F5`.
 3. VS Code abrira una ventana de desarrollo con la extension activa.
 
+## Configuracion compartida
+
+El repositorio incluye `.vscode/settings.json` con la configuracion visual y de editor usada por el proyecto:
+
+- Tema `Google Antigravity Dark`.
+- Iconos Material.
+- Fuente, cursor, minimapa y scroll configurados.
+- Formateo al guardar y ajuste de linea.
+- Configuracion de inicio y aprobacion automatica de comandos de Git.
+
+Estas opciones se cargan automaticamente al abrir la carpeta del proyecto. Para aplicarlas a todos tus proyectos, abre `Preferencias: Abrir configuracion de usuario (JSON)` desde `Ctrl+Shift+P` y copia alli las propiedades que quieras.
+
+El tema instalado por esta extension proporciona `Google Antigravity Dark`. El tema de iconos `Material Icon Theme` es una extension externa y puede requerir que la instales desde el Marketplace.
+
 ## Probar una compilacion VSIX
 
 Para generar un archivo `.vsix` y distribuirlo mediante VS Code:
