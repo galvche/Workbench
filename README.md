@@ -1,4 +1,5 @@
 # Antigravity Workspace Launcher
+<img width="2548" height="1532" alt="image" src="https://github.com/user-attachments/assets/aedb8ecf-b073-4f4a-9706-18c520ba2445" />
 
 Antigravity Workspace Launcher es una extension para Visual Studio Code que permite guardar, organizar y abrir rapidamente diferentes espacios de trabajo desde una interfaz visual.
 
