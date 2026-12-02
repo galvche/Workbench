@@ -1,5 +1,5 @@
 param(
-  [string]$TargetDir = "$env:USERPROFILE\.vscode\extensions\local.antigravity-workspace-launcher-0.1.0"
+  [string]$TargetDir = "$env:USERPROFILE\.vscode\extensions\local.antigravity-workspace-launcher-0.1.1"
 )
 
 $ErrorActionPreference = "Stop"

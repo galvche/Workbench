@@ -572,7 +572,7 @@
   });
 
   document.getElementById("btnFocusSearch").addEventListener("click", () => {
-    searchInput.focus();
+    postMessage({ type: "browseFolder" });
   });
 
   document.getElementById("btnBrowseFolder").addEventListener("click", () => {

@@ -41,7 +41,7 @@ Desde la carpeta descargada, ejecuta:
 El script copia la extension a:
 
 ```text
-%USERPROFILE%\vscode\extensions\local.antigravity-workspace-launcher-0.1.0
+%USERPROFILE%\vscode\extensions\local.antigravity-workspace-launcher-0.1.1
 ```
 
 Despues, en VS Code:
@@ -63,7 +63,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 2. Usa esta ruta en Windows:
 
 ```text
-%USERPROFILE%\.vscode\extensions\local.antigravity-workspace-launcher-0.1.0
+%USERPROFILE%\.vscode\extensions\local.antigravity-workspace-launcher-0.1.1
 ```
 
 3. Reinicia VS Code o ejecuta `Developer: Reload Window`.
@@ -129,7 +129,7 @@ Para generar un archivo `.vsix` y distribuirlo mediante VS Code:
 ```powershell
 npm install --global @vscode/vsce
 vsce package
-code --install-extension antigravity-workspace-launcher-0.1.0.vsix
+code --install-extension antigravity-workspace-launcher-0.1.1.vsix
 ```
 
 ## Desinstalar
@@ -137,7 +137,7 @@ code --install-extension antigravity-workspace-launcher-0.1.0.vsix
 Elimina esta carpeta:
 
 ```text
-%USERPROFILE%\.vscode\extensions\local.antigravity-workspace-launcher-0.1.0
+%USERPROFILE%\.vscode\extensions\local.antigravity-workspace-launcher-0.1.1
 ```
 
 Luego ejecuta `Developer: Reload Window`.
